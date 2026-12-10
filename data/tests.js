@@ -13,7 +13,6 @@ export const CATEGORIES = [
   { id: "agilidad", name: "Cambio de dirección", blurb: "Frenar, plantar y salir, también reaccionando a tu marca." },
   { id: "potencia", name: "Potencia", blurb: "Saltar más alto en el layout y en la pelea por el disco." },
   { id: "resistencia", name: "Resistencia", blurb: "Cortar igual de fuerte en el punto 15, y recuperarte entre puntos." },
-  { id: "lanzamiento", name: "Lanzamiento", blurb: "Distancia, velocidad y precisión del disco." },
   { id: "fuerza", name: "Fuerza", blurb: "Músculos que protegen y producen cada movimiento." },
   { id: "estabilidad", name: "Estabilidad y control", blurb: "Aterrizar y frenar en una pierna sin que la rodilla o el tobillo cedan." },
   { id: "movilidad", name: "Movilidad", blurb: "Rango para frenar bajo, pivotear amplio y lanzar sin dolor." },
@@ -67,23 +66,6 @@ export const TESTS = [
   {
     id: "hrRecovery", cat: "resistencia", name: "Recuperación cardíaca", unit: "lpm", decimals: 0, base: 20, elite: 50,
     how: "Justo al terminar un esfuerzo máximo (Yo-Yo o sprints repetidos), toma tus pulsaciones (reloj o 15 s × 4). Quédate de pie 60 s y vuelve a tomarlas. Anota cuántas bajaron: más es mejor, significa que te recuperas rápido entre puntos.",
-  },
-  // ---------- Lanzamiento ----------
-  {
-    id: "fhDistance", cat: "lanzamiento", name: "Distancia forehand", unit: "m", decimals: 0, base: 30, elite: 65,
-    how: "Lanzamiento máximo con buen vuelo (que se pueda atrapar). Sin viento o promedia ida y vuelta. Mejor de 5.",
-  },
-  {
-    id: "bhDistance", cat: "lanzamiento", name: "Distancia backhand", unit: "m", decimals: 0, base: 35, elite: 75,
-    how: "Igual que el forehand: lanzamiento máximo con vuelo controlado. Mejor de 5.",
-  },
-  {
-    id: "fhSpeed", cat: "lanzamiento", name: "Velocidad forehand", unit: "km/h", decimals: 0, base: 50, elite: 95,
-    how: "Velocidad del disco al soltar. Mídela con un radar o, más adelante, con el análisis de video.",
-  },
-  {
-    id: "throwAccuracy", cat: "lanzamiento", name: "Precisión a 20 m", unit: "de 20", decimals: 0, base: 8, elite: 18,
-    how: "Marca un cuadro de 2×2 m a 20 m (o un compañero quieto con los brazos abiertos). 10 forehands y 10 backhands con pivot, como si tuvieras marca. Cuenta los que entran al cuadro a la altura del pecho.",
   },
   // ---------- Fuerza ----------
   {
@@ -182,9 +164,6 @@ const FEMALE_TARGETS = {
   broadJump: [160, 235],
   yoyo: [0.5, 1.6],
   rsa: [5.9, 4.8],
-  fhDistance: [22, 50],
-  bhDistance: [25, 58],
-  fhSpeed: [40, 80],
   nordic: [0, 6],
   copenhagen: [12, 50],
   pistol: [0, 8],
@@ -216,10 +195,6 @@ const VIDEO_QUERIES = {
   yoyo: "Yo-Yo intermittent recovery test level 1",
   rsa: "repeated sprint ability test 6x30m",
   hrRecovery: "heart rate recovery 1 minute test",
-  fhDistance: "ultimate frisbee forehand huck technique",
-  bhDistance: "ultimate frisbee backhand huck technique",
-  fhSpeed: "ultimate frisbee forehand flick technique",
-  throwAccuracy: "ultimate frisbee throwing accuracy drill",
   nordic: "nordic hamstring curl técnica",
   copenhagen: "copenhagen plank adductor",
   pistol: "single leg box squat técnica",

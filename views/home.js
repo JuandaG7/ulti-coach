@@ -16,7 +16,8 @@ import { nextSession } from "./plan.js";
 
 export function render(root) {
   const p = store.profile();
-  const hasData = store.entries().length > 0;
+  // Solo cuentan pruebas que la app todavía tiene (las de lanzamiento se mudaron a Ulti Coach 2.0).
+  const hasData = store.entries().some((e) => TESTS_BY_ID[e.testId]);
   const overall = overallScore();
   const week = weekKey(today());
   const checkin = store.checkinFor(week);
@@ -184,7 +185,7 @@ function tiles(checkin) {
   const joints = jointPriorities();
   const top = joints[0];
   const alerts = new Set(joints.flatMap((j) => j.alerts.map((a) => a.testId))).size;
-  const lastEntry = store.entries().pop();
+  const lastEntry = store.entries().filter((e) => TESTS_BY_ID[e.testId]).pop();
   const lastTest = lastEntry ? TESTS_BY_ID[lastEntry.testId] : null;
   const pending = starterPending();
   return `

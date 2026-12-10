@@ -7,7 +7,6 @@ export const GOALS = [
   { id: "agilidad", name: "Frenar y cambiar de dirección", cats: ["agilidad", "estabilidad"] },
   { id: "salto", name: "Saltar más (discos en el aire, layout)", cats: ["potencia"] },
   { id: "resistencia", name: "Aguantar todo el partido", cats: ["resistencia"] },
-  { id: "lanzamiento", name: "Lanzar más lejos y preciso", cats: ["lanzamiento"] },
   { id: "lesiones", name: "No lesionarme", cats: ["estabilidad", "movilidad"] },
 ];
 
@@ -16,7 +15,6 @@ export const FEELS = [
   { id: "frenar", name: "Me cuesta frenar o cambiar de dirección", cats: ["agilidad"] },
   { id: "aire", name: "Pierdo los discos en el aire", cats: ["potencia"] },
   { id: "cansancio", name: "Me canso al final de los puntos o del partido", cats: ["resistencia"] },
-  { id: "hucks", name: "Mis lanzamientos largos no llegan", cats: ["lanzamiento"] },
   { id: "molestias", name: "Tengo molestias que vuelven", cats: ["estabilidad", "movilidad"] },
 ];
 
@@ -33,9 +31,9 @@ export const MINUTES = [30, 45, 60];
 
 // Cuántos ejercicios de cada tipo caben en la sesión según el tiempo.
 export const SIZE = {
-  30: { fuerza: 2, blindaje: 1, lanzamiento: 1 },
-  45: { fuerza: 3, blindaje: 2, lanzamiento: 2 },
-  60: { fuerza: 4, blindaje: 2, lanzamiento: 2 },
+  30: { fuerza: 2, blindaje: 2 },
+  45: { fuerza: 3, blindaje: 3 },
+  60: { fuerza: 4, blindaje: 3 },
 };
 
 // Peso de cada categoría según tus respuestas (0 = no la marcaste).

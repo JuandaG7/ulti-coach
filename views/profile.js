@@ -12,7 +12,7 @@ const ROLES = {
 };
 
 const POSITION_HELP = {
-  handler: "Lanzas y mueves el disco. Pesa más lanzamiento y cambio de dirección.",
+  handler: "Lanzas y mueves el disco. Pesa más cambio de dirección.",
   cutter: "Cortas y atacas el espacio. Pesa más velocidad y resistencia.",
   hibrido: "Haces de todo. Todas las categorías pesan igual.",
 };

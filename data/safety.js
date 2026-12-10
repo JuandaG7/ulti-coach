@@ -17,9 +17,9 @@ export const SAFETY = [
 ];
 
 // Pruebas de esfuerzo máximo: piden calentar antes.
-const MAX_CATS = new Set(["velocidad", "agilidad", "potencia", "resistencia", "lanzamiento"]);
+const MAX_CATS = new Set(["velocidad", "agilidad", "potencia", "resistencia"]);
 const MAX_TESTS = new Set(["nordic", "singleHop", "pistol"]);
-const NOT_MAX = new Set(["hrRecovery", "throwAccuracy"]);
+const NOT_MAX = new Set(["hrRecovery"]);
 
 export function isMaxEffort(test) {
   return (MAX_CATS.has(test.cat) || MAX_TESTS.has(test.id)) && !NOT_MAX.has(test.id);

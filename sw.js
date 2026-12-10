@@ -4,17 +4,17 @@
 // - Al publicar cambios hay que subir CACHE: el iPhone descarga la versión nueva por detrás
 //   y la usa en la siguiente apertura (la página se recarga sola una vez).
 // - Librerías y modelo de pose (CDN): caché aparte que sobrevive entre versiones, porque pesan.
-const CACHE = "ulti-coach-v38";
+const CACHE = "ulti-coach-v39";
 const CDN_CACHE = "ulti-coach-cdn";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js", "./store.js", "./scoring.js", "./ui.js",
-  "./pose.js", "./metrics.js", "./plan.js", "./forehand.js", "./clips.js", "./manifest.json",
+  "./pose.js", "./metrics.js", "./plan.js", "./manifest.json",
   "./icons/mark.svg", "./icons/logo.svg", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./data/tests.js", "./data/muscles.js", "./data/joints.js", "./data/exercises.js", "./data/safety.js",
-  "./data/checkin.js", "./data/snapshot.js", "./data/return.js", "./data/protocols.js", "./data/plan-prefs.js", "./data/throw-drills.js", "./data/tournament.js", "./data/body-map.js", "./data/demo.js",
-  "./views/home.js", "./views/body.js", "./views/tests.js", "./views/video.js", "./views/sheet.js",
+  "./data/checkin.js", "./data/snapshot.js", "./data/return.js", "./data/protocols.js", "./data/plan-prefs.js", "./data/tournament.js", "./data/body-map.js", "./data/demo.js",
+  "./views/home.js", "./views/body.js", "./views/tests.js", "./views/sheet.js",
   "./views/test-sheet.js", "./views/profile.js", "./views/blindaje.js", "./views/exercise-sheet.js",
-  "./views/share.js", "./views/checkin.js", "./views/jump-video.js", "./views/backup.js", "./views/send.js", "./views/team.js", "./views/forehand-guide.js", "./views/plan.js", "./views/angle-video.js", "./views/taller.js",
+  "./views/share.js", "./views/checkin.js", "./views/jump-video.js", "./views/backup.js", "./views/send.js", "./views/team.js", "./views/plan.js", "./views/angle-video.js",
 ];
 
 self.addEventListener("install", (e) => {

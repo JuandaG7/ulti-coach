@@ -120,48 +120,6 @@ export const PROTOCOLS = {
     ],
     record: "Cuántas pulsaciones bajaron en ese minuto (por ejemplo 180 → 145 = 35).",
   },
-  // ---------- Lanzamiento ----------
-  fhDistance: {
-    need: ["Discos", "Cancha con líneas o cinta métrica", "Un compañero que marque dónde cae"],
-    steps: [
-      "Calienta el brazo con 5 min de pases.",
-      "Lanza forehands al máximo con un vuelo que se pueda atrapar (los que se van de lado no cuentan).",
-      "Tu compañero marca dónde toca el piso o dónde lo atrapa.",
-      "Con viento, lanza en las dos direcciones y promedia.",
-      "5 lanzamientos.",
-    ],
-    record: "El mejor, en metros.",
-  },
-  bhDistance: {
-    need: ["Discos", "Cancha con líneas o cinta métrica", "Un compañero que marque dónde cae"],
-    steps: [
-      "Calienta el brazo con 5 min de pases.",
-      "Lanza backhands al máximo con un vuelo que se pueda atrapar.",
-      "Tu compañero marca dónde cae.",
-      "Con viento, lanza en las dos direcciones y promedia.",
-      "5 lanzamientos.",
-    ],
-    record: "El mejor, en metros.",
-  },
-  fhSpeed: {
-    need: ["Un radar de velocidad o una app de radar en el celular"],
-    steps: [
-      "Pon el radar detrás de ti o detrás del receptor, alineado con el lanzamiento.",
-      "Lanza forehands fuertes y planos.",
-      "Anota la lectura de cada uno.",
-      "5 lanzamientos.",
-    ],
-    record: "El más rápido, en km/h.",
-  },
-  throwAccuracy: {
-    need: ["Discos (ojalá 10)", "Un cuadro de 2×2 m marcado con conos a 20 m, o un compañero quieto con los brazos abiertos"],
-    steps: [
-      "Párate a 20 m del objetivo.",
-      "Lanza 10 forehands y 10 backhands, pivoteando como si tuvieras marca.",
-      "Cuenta los que entran al cuadro a la altura del pecho (o que el compañero atrapa sin moverse).",
-    ],
-    record: "Cuántos entraron de los 20.",
-  },
   // ---------- Fuerza ----------
   nordic: {
     need: ["Alguien que te sujete los tobillos, o un sofá o barra donde engancharlos", "Un cojín para las rodillas"],

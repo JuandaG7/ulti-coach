@@ -4,7 +4,6 @@ import { icon } from "./ui.js";
 import * as home from "./views/home.js";
 import * as body from "./views/body.js";
 import * as tests from "./views/tests.js";
-import * as video from "./views/video.js";
 import * as profile from "./views/profile.js";
 import * as blindaje from "./views/blindaje.js";
 import * as team from "./views/team.js";
@@ -12,18 +11,17 @@ import * as plan from "./views/plan.js";
 import { profile as getProfile, plays, coaches } from "./store.js";
 import { jointWarnings } from "./scoring.js";
 
-const ROUTES = { inicio: home, plan, cuerpo: body, blindaje, pruebas: tests, video, equipo: team, perfil: profile };
+const ROUTES = { inicio: home, plan, cuerpo: body, blindaje, pruebas: tests, equipo: team, perfil: profile };
 
-// Pestañas según el rol (máximo 5). Blindaje se abre desde Inicio, Cuerpo y Plan; en "ambos",
-// Video se abre desde Pruebas para dejar lugar a Equipo.
+// Pestañas según el rol (máximo 5). Blindaje se abre desde Inicio, Cuerpo y Plan.
 const TAB_INFO = {
   inicio: ["home", "Inicio"], plan: ["calendar", "Plan"], cuerpo: ["body", "Cuerpo"], blindaje: ["shield", "Blindaje"],
-  pruebas: ["timer", "Pruebas"], video: ["video", "Video"], equipo: ["users", "Equipo"],
+  pruebas: ["timer", "Pruebas"], equipo: ["users", "Equipo"],
 };
 function tabsForRole() {
   if (!plays()) return ["equipo", "pruebas"];
   if (coaches()) return ["inicio", "plan", "cuerpo", "pruebas", "equipo"];
-  return ["inicio", "plan", "cuerpo", "pruebas", "video"];
+  return ["inicio", "plan", "cuerpo", "pruebas"];
 }
 function renderTabbar() {
   // Punto de alerta en Cuerpo si el blindaje pide atención (lesión activa, asimetría roja o dolor).
@@ -60,7 +58,7 @@ function route() {
     [name, param] = ["perfil", "bienvenida"];
   }
   // Un entrenador que no juega no tiene vistas personales: su inicio es Equipo.
-  const personal = ["inicio", "plan", "cuerpo", "blindaje", "video"];
+  const personal = ["inicio", "plan", "cuerpo", "blindaje"];
   const defaultTab = plays() ? "inicio" : "equipo";
   const next = ROUTES[name] && (plays() || !personal.includes(name)) ? name : defaultTab;
   if (next !== name && getProfile()) history.replaceState(null, "", `#${next}`);
@@ -91,5 +89,5 @@ document.addEventListener("click", (e) => {
 });
 
 window.addEventListener("hashchange", route);
-onChange(() => current !== "video" && route());
+onChange(route);
 route();

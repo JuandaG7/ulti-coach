@@ -66,7 +66,7 @@ export function stageDrills(stage, zone) {
 }
 
 // Prueba que confirma, en la etapa 4, que la zona aguanta lo específico de ultimate.
-export const SPORT_TEST = { lower: "test505", shoulder: "fhDistance" };
+export const SPORT_TEST = { lower: "test505", shoulder: "shoulderIR" };
 
 // Músculos que carga cada zona: mientras la zona se recupera (etapas 1–2), el resto del plan no los carga.
 export const ZONE_MUSCLES = {

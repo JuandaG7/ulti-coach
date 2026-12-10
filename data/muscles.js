@@ -70,7 +70,7 @@ export const MUSCLES = {
   },
   forearms: {
     name: "Antebrazos", importance: 0.7,
-    tests: { deadHang: 0.6, fhSpeed: 0.4 },
+    tests: { deadHang: 1 },
     why: "Agarre del disco y el golpe de muñeca del forehand: ahí se genera el giro.",
     drills: {
       gym: ["Paseo del granjero 3×30 m", "Curl de muñeca con barra 3×15", "Colgarse 3×40 s"],

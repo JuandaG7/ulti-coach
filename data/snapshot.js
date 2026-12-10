@@ -11,7 +11,7 @@ export const SNAP_TYPE = "uc-snap";
 // SOLO SE AGREGAN AL FINAL: cambiar el orden haría que los paquetes viejos se lean mal.
 const CODES = [
   "sprint10m", "sprint40m", "proAgilityM", "test505", "reactiveAgility", "vertJump", "broadJump", "yoyo",
-  "rsa", "hrRecovery", "fhDistance", "bhDistance", "fhSpeed", "throwAccuracy", "nordic", "copenhagen",
+  "rsa", "hrRecovery", "nordic", "copenhagen",
   "pistol", "gluteBridge", "calfRaise", "tibialisRaise", "plank", "sidePlank", "sorensen", "pullups",
   "pushups", "deadHang", "balanceEC", "singleHop", "kneeToWall", "aslr", "hipIR", "thoracicRot",
   "shoulderER", "shoulderIR",

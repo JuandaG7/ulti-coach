@@ -2,7 +2,6 @@
 // - Fuerza: los músculos con más prioridad (importancia en ultimate × lo que falta para Excelente).
 // - Potencia y velocidad: saltos y sprints de esos músculos, si nada lo impide.
 // - Blindaje: las zonas con más riesgo (lesiones, asimetrías, dolor).
-// - Lanzamiento: los ejercicios de la métrica del forehand más lejos del rango pro.
 // - Vuelta tras lesión: si hay una lesión activa, su etapa va primero y el resto del plan no carga la zona.
 // - Check-in: semana pesada = descarga (sin saltos ni sprints); dolor en una zona = no se carga.
 // - Diagnóstico (profile.planPrefs): tus objetivos y lo que te pasa en partido suben de prioridad los
@@ -16,13 +15,11 @@ import { MUSCLES } from "./data/muscles.js";
 import { JOINTS } from "./data/joints.js";
 import { STAGES, stageDrills, LOWER, ZONE_MUSCLES, SPORT_TEST } from "./data/return.js";
 import { weekKey } from "./data/checkin.js";
-import { METRICS_BY_ID } from "./forehand.js";
 import { findExercise } from "./data/exercises.js";
 import * as store from "./store.js";
 import { priorities, jointPriorities, testScore, wellness, target } from "./scoring.js";
 import { TESTS_BY_ID } from "./data/tests.js";
 import { categoryWeights, wantsInjuryPrevention, EQUIPMENT, SIZE } from "./data/plan-prefs.js";
-import { faultsFor, drillsFor, FAULTS_BY_ID } from "./data/throw-drills.js";
 import { tournamentPhase } from "./data/tournament.js";
 
 // Impacto (saltos, aterrizajes, lanzamientos explosivos) y velocidad (sprints, frenadas, cortes).
@@ -122,9 +119,15 @@ export function stageCriteria(injury, today) {
   } else if (stage === 3) {
     out.push(pain(2), strength(65), symmetry(10));
   } else if (stage === 4) {
-    const testId = SPORT_TEST[LOWER.has(zone) ? "lower" : "shoulder"];
-    const e = store.latest(testId);
-    out.push(pain(2), { text: LOWER.has(zone) ? "Test 505 medido sin dolor" : "Distancia de forehand medida sin dolor", ok: e && e.date >= since ? true : null, value: e && e.date >= since ? "Hecho" : "Mídelo", testId });
+    if (LOWER.has(zone)) {
+      const testId = SPORT_TEST.lower;
+      const e = store.latest(testId);
+      out.push(pain(2), { text: "Test 505 medido sin dolor", ok: e && e.date >= since ? true : null, value: e && e.date >= since ? "Hecho" : "Mídelo", testId });
+    } else {
+      // Hombro: rotación interna sin dolor y casi igual a la del lado sano (el hombro que lanza la pierde primero).
+      const { pct, missing } = worstAsymmetrySince([SPORT_TEST.shoulder], since);
+      out.push(pain(2), { text: "Rotación interna de hombro sin dolor, a menos de 10 % del lado sano", ok: pct == null ? null : pct < 10, value: pct == null ? "Mídela" : `${pct} %`, testId: missing ?? SPORT_TEST.shoulder });
+    }
   }
   return out.filter(Boolean);
 }
@@ -207,7 +210,7 @@ function weakestTest(muscle) {
   return worst;
 }
 
-export function planReasons({ prefs, throwInfo, muscles, joints }) {
+export function planReasons({ muscles, joints }) {
   const out = [];
   for (const m of muscles.slice(0, 2)) {
     const w = weakestTest(m.muscle);
@@ -226,37 +229,12 @@ export function planReasons({ prefs, throwInfo, muscles, joints }) {
       ? { kind: "blindaje", score: j.score, title: `Blindaje · ${j.joint.name}`, detail: `Lado ${a.weak === "L" ? "izquierdo" : "derecho"} ${a.pct} % más débil en ${TESTS_BY_ID[a.testId].name.toLowerCase()}`, testId: a.testId }
       : { kind: "blindaje", score: j.score, title: `Blindaje · ${j.joint.name}`, detail: j.injury?.status === "activa" ? "Lesión activa" : j.score == null ? "Sin medir" : `Zona con más riesgo (${j.score})` });
   }
-  const v = (m, x) => `${Number(x).toFixed(m.decimals)} ${m.unit}`;
-  const range = (m, b) => {
-    const lo = b.lo.toFixed(m.decimals);
-    const hi = b.hi.toFixed(m.decimals);
-    return lo === hi ? lo : `${lo}–${hi}`;
-  };
-  for (const g of throwInfo?.gaps ?? []) {
-    const m = METRICS_BY_ID[g.metric];
-    const muscle = MUSCLES[g.muscle];
-    out.push({
-      kind: "lanzamiento", score: g.score, title: `Tu forehand · ${m.name.toLowerCase()}`,
-      detail: `Tú ${v(m, g.value)} (tus últimos ${throwInfo.n} videos) · pros ${range(m, g.band)}${muscle ? ` · fuerza: ${muscle.name.toLowerCase()}` : ""}`,
-    });
-  }
-  // Fallas que salen de cómo marcaste tus lanzamientos (aunque el video no las muestre).
-  const OUT = { tambaleo: "tambalearon", se_fue: "se fueron" };
-  for (const f of faultsFor({ outcomes: throwInfo?.outcomes })) {
-    out.push({ kind: "lanzamiento", score: null, title: `Tus lanzamientos · ${FAULTS_BY_ID[f.id].name.toLowerCase()}`, detail: `${f.why.count} ${OUT[f.why.outcome]} en tus últimos videos: el Taller de lanzamiento tiene ejercicios para eso` });
-  }
-  for (const p of throwInfo?.progress ?? []) {
-    const m = METRICS_BY_ID[p.metric];
-    out.push({ kind: "mejora", score: p.scoreTo, title: `Mejoraste · ${m.name.toLowerCase()}`, detail: `De ${v(m, p.from)} a ${v(m, p.to)} (${p.scoreFrom} → ${p.scoreTo} pts)` });
-  }
   return out;
 }
 
 // ---------- Semana ----------
 
-// throwInfo: { gaps, progress, n } de tu forehand (forehand.js · throwGaps; lo calcula la vista porque
-// los clips son asíncronos).
-export function weekPlan({ days: daysWanted = 3, mode = "casa", throwInfo = null, today }) {
+export function weekPlan({ days: daysWanted = 3, mode = "casa", today }) {
   const prefs = store.profile()?.planPrefs ?? null;
   // Torneo más cercano que todavía cuenta (por venir, en curso o recién terminado).
   const tournament = store.tournaments().map((t) => {
@@ -286,25 +264,18 @@ export function weekPlan({ days: daysWanted = 3, mode = "casa", throwInfo = null
   const allowed = (d) => !(noImpact && IMPACT.test(d)) && !(noSpeed && SPEED.test(d)) && hasEquip(d);
   const isPower = (d) => IMPACT.test(d) || SPEED.test(d);
 
-  // Prioridad de cada músculo: la de siempre × lo que quieres mejorar (sus pruebas en tus categorías)
-  // × 1.5 si está detrás de una falla de tu forehand (p. ej. oblicuos si tus hombros giran tarde).
+  // Prioridad de cada músculo: la de siempre × lo que quieres mejorar (sus pruebas en tus categorías).
   const cw = categoryWeights(prefs);
-  const throwGapsList = throwInfo?.gaps ?? [];
-  const faults = faultsFor({ gaps: throwGapsList, outcomes: throwInfo?.outcomes });
-  const custom = store.customDrills();
-  const throwMuscles = new Set(throwGapsList.map((g) => g.muscle));
   const muscles = priorities()
     .filter((p) => !blocked.has(p.id))
     .map((p) => {
       const cats = new Set(Object.keys(p.muscle.tests).map((t) => TESTS_BY_ID[t]?.cat));
-      const boost = (1 + 0.35 * [...cats].reduce((sum, cat) => sum + (cw[cat] ?? 0), 0)) * (throwMuscles.has(p.id) ? 1.5 : 1);
-      return { ...p, priority: p.priority * boost, forThrow: throwMuscles.has(p.id) };
+      const boost = 1 + 0.35 * [...cats].reduce((sum, cat) => sum + (cw[cat] ?? 0), 0);
+      return { ...p, priority: p.priority * boost };
     })
     .sort((a, b) => b.priority - a.priority)
     .slice(0, days * size.fuerza);
   const joints = jointPriorities().filter((j) => j.id !== injury?.zone).slice(0, 2);
-  const throwOk = !(injury?.zone === "shoulder" && stage < 4) && !painful.includes("shoulder");
-  const wantsThrow = (cw.lanzamiento ?? 0) > 0;
   const wantsEndurance = (cw.resistencia ?? 0) > 0 || specific;
   const blindajeN = size.blindaje + (wantsInjuryPrevention(prefs) ? 1 : 0);
 
@@ -392,7 +363,7 @@ export function weekPlan({ days: daysWanted = 3, mode = "casa", throwInfo = null
       .filter(Boolean)
       .map((m) => {
         const d = pick(m.muscle.drills[mode], (x) => !isPower(x) && allowed(x));
-        return d && item(d, m.forThrow ? `${m.muscle.name} · para tu forehand` : m.muscle.name, m.score);
+        return d && item(d, m.muscle.name, m.score);
       })
       .filter(Boolean);
     if (strength.length) blocks.push({ kind: "fuerza", title: "Fuerza", items: strength });
@@ -406,26 +377,6 @@ export function weekPlan({ days: daysWanted = 3, mode = "casa", throwInfo = null
         if (d) items.push(item(d, `Blindaje · ${joint.joint.name}`, joint.score));
       }
       if (items.length) blocks.push({ kind: "blindaje", title: "Blindaje", items });
-    }
-
-    // Lanzamiento: lo que más le falta a tu forehand; si no hay video pero es tu objetivo, ejercicios generales.
-    // Ejercicios del Taller de lanzamiento para tus fallas (hasta 2), rotando entre sesiones para no
-    // repetir siempre los mismos; primero los de tu coach. Sin fallas pero con el objetivo, generales.
-    if (throwOk && (faults.length || wantsThrow) && (i % 2 === 0 || days <= 2)) {
-      const sources = faults.length ? faults.slice(0, 2) : [{ id: "muneca", why: {} }, { id: "cadena", why: {} }];
-      const items = [];
-      for (let round = 0; round < 4 && items.length < size.lanzamiento; round++) {
-        for (const f of sources) {
-          if (items.length >= size.lanzamiento) break;
-          const list = drillsFor(f.id, custom).map((x) => x.drill).filter((x) => !used.has(exKey(x)) && allowed(x));
-          const d = list[(i + round) % Math.max(1, list.length)];
-          if (!d) continue;
-          used.add(exKey(d));
-          const gap = throwGapsList.find((g) => g.metric === f.why?.metric);
-          items.push(item(d, `Taller · ${FAULTS_BY_ID[f.id].name}${faults.length ? "" : " · tu objetivo: lanzar"}`, gap?.score ?? null));
-        }
-      }
-      if (items.length) blocks.push({ kind: "lanzamiento", title: "Lanzamiento", items });
     }
 
     // Resistencia: si es tu objetivo, sprints repetidos en días alternos (como un punto largo).
@@ -444,8 +395,8 @@ export function weekPlan({ days: daysWanted = 3, mode = "casa", throwInfo = null
   for (const z of painful) notes.push({ level: "yellow", text: `Dolor en ${JOINTS[z].name.toLowerCase()} esta semana: quitamos los ejercicios que la cargan.` });
   if (injury && lowerHurt && stage < 3) notes.push({ level: "info", text: "Sin saltos ni sprints hasta la etapa 3 de tu vuelta." });
 
-  const reasons = planReasons({ prefs, throwInfo, muscles, joints });
-  return { injury, stage, deload, wellness: w, level, measureDue, sessions, notes, reasons, prefs, faults, tournament, phase };
+  const reasons = planReasons({ muscles, joints });
+  return { injury, stage, deload, wellness: w, level, measureDue, sessions, notes, reasons, prefs, tournament, phase };
 }
 
 // ---------- Registro de sesiones hechas ----------

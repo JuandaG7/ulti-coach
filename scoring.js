@@ -10,8 +10,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // Cuánto pesa cada categoría en el Ulti Score según la posición.
 const POSITION_WEIGHTS = {
-  handler: { lanzamiento: 1.5, agilidad: 1.3, velocidad: 1, potencia: 0.9, resistencia: 0.9, fuerza: 1, estabilidad: 1, movilidad: 1 },
-  cutter: { velocidad: 1.4, resistencia: 1.3, potencia: 1.2, agilidad: 1.2, lanzamiento: 0.8, fuerza: 1, estabilidad: 1.1, movilidad: 1 },
+  handler: { agilidad: 1.3, velocidad: 1, potencia: 0.9, resistencia: 0.9, fuerza: 1, estabilidad: 1, movilidad: 1 },
+  cutter: { velocidad: 1.4, resistencia: 1.3, potencia: 1.2, agilidad: 1.2, fuerza: 1, estabilidad: 1.1, movilidad: 1 },
   hibrido: {},
 };
 
@@ -37,9 +37,9 @@ export function ageFactor() {
   return 1;
 }
 
-// La movilidad, el equilibrio, la precisión y la recuperación cardíaca no se ajustan por edad.
+// La movilidad, el equilibrio y la recuperación cardíaca no se ajustan por edad.
 const NOT_AGE_ADJUSTED = new Set(["movilidad", "estabilidad"]);
-const NOT_AGE_ADJUSTED_TESTS = new Set(["throwAccuracy", "hrRecovery"]);
+const NOT_AGE_ADJUSTED_TESTS = new Set(["hrRecovery"]);
 
 export function isAgeAdjusted(testId) {
   const t = TESTS_BY_ID[testId];

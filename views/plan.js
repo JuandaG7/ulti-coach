@@ -6,14 +6,10 @@ import { STAGES } from "../data/return.js";
 import { weekKey } from "../data/checkin.js";
 import { weekPlan, stageCriteria, doneThisWeek, RETEST_DAYS } from "../plan.js";
 import { GOALS, FEELS, EQUIPMENT, MINUTES } from "../data/plan-prefs.js";
-import { FAULTS_BY_ID } from "../data/throw-drills.js";
 import { PHASES, GUIDE, addDays } from "../data/tournament.js";
 import { TESTS_BY_ID } from "../data/tests.js";
-import { analyzeForehand, throwGaps } from "../forehand.js";
-import { listClips } from "../clips.js";
 import { icon, today, tierClass, fmtDate } from "../ui.js";
 import { openSheet, closeSheet } from "./sheet.js";
-import { openTaller } from "./taller.js";
 import { bindDrills } from "./exercise-sheet.js";
 import { openTestSheet } from "./test-sheet.js";
 import { openCheckinSheet } from "./checkin.js";
@@ -22,35 +18,14 @@ import { wellness } from "../scoring.js";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const DAYS = [2, 3, 4, 5];
 
-// Lo que el plan entrena de tu forehand: las 2 métricas más lejos del rango pro (mediana de tus
-// últimos 5 videos) y en qué mejoraste. Los clips viven en IndexedDB (asíncrono): se calcula una vez
-// y se redibuja cuando está listo.
-let throwInfo = null; // { gaps, progress, n }
 let justDone = null; // la sesión recién marcada queda abierta para decir cómo te fue
-let throwKey = null;
-async function loadThrowFocus(root) {
-  try {
-    const [pros, mine] = await Promise.all([listClips("pro"), listClips("mine")]);
-    const key = `${pros.map((c) => c.id).join()}|${mine.map((c) => `${c.id}:${c.shift ?? 0}:${c.outcome ?? ""}`).join()}`;
-    if (key === throwKey) return;
-    throwKey = key;
-    const info = throwGaps(pros.map(analyzeForehand), mine.map(analyzeForehand));
-    // Cómo marcaste tus últimos 10 lanzamientos (tambaleó / se fue): también señala fallas.
-    info.outcomes = {};
-    for (const c of mine.slice(0, 10)) if (c.outcome) info.outcomes[c.outcome] = (info.outcomes[c.outcome] ?? 0) + 1;
-    throwInfo = info.gaps.length || info.progress.length || Object.keys(info.outcomes).length ? info : null;
-    if (root.isConnected) render(root);
-  } catch (err) {
-    console.error(err);
-  }
-}
 
 export function render(root) {
   const p = store.profile();
   const mode = p?.mode ?? "casa";
   const days = p?.planDays ?? 3;
   const date = today();
-  const plan = weekPlan({ days, mode, throwInfo, today: date });
+  const plan = weekPlan({ days, mode, today: date });
   const done = doneThisWeek(date);
   const next = plan.sessions.find((s) => !done.has(s.n));
   const week = weekKey(date);
@@ -59,7 +34,7 @@ export function render(root) {
   root.innerHTML = `
     <header class="page-head">
       <h1 class="display">Plan</h1>
-      <p class="muted small">Tu semana, armada con tus pruebas, tu blindaje, tu forehand y tu check-in. Cambia cuando te mides de nuevo.</p>
+      <p class="muted small">Tu semana, armada con tus pruebas, tu blindaje y tu check-in. Cambia cuando te mides de nuevo.</p>
     </header>
 
     <section class="card plan-settings">
@@ -88,15 +63,6 @@ export function render(root) {
 
     ${reasonsCard(plan)}
 
-    <button type="button" class="card plan-card taller-entry" data-act="taller">
-      <span class="plan-card-icon">${icon("target")}</span>
-      <span class="plan-card-text">
-        <span class="eyebrow">Taller de lanzamiento</span>
-        <span class="small">${plan.faults.length ? `Para ti: ${plan.faults.map((f) => FAULTS_BY_ID[f.id].name.toLowerCase()).join(" y ")}` : "Ejercicios por falla y los de tu coach"}</span>
-      </span>
-      ${icon("chevron")}
-    </button>
-
     ${plan.notes.map((n) => `<div class="banner ${n.level === "yellow" ? "warn" : ""}">${icon("alert")}<span>${n.text}</span></div>`).join("")}
 
     ${plan.injury ? returnCard(plan.injury, date) : ""}
@@ -120,7 +86,6 @@ export function render(root) {
   root.querySelectorAll("[name=mode]").forEach((i) => i.addEventListener("change", () => store.saveProfile({ mode: i.value })));
   root.querySelectorAll("[name=minutes]").forEach((i) => i.addEventListener("change", () => savePrefs({ minutes: Number(i.value) })));
   root.querySelectorAll('[data-act="diagnosis"]').forEach((b) => b.addEventListener("click", openDiagnosis));
-  root.querySelector('[data-act="taller"]')?.addEventListener("click", () => openTaller({ mine: plan.faults }));
   root.querySelectorAll('[data-act="tournament"]').forEach((b) => b.addEventListener("click", () => openTournamentForm(plan.tournament)));
   root.querySelectorAll('[data-act="guide"]').forEach((b) => b.addEventListener("click", () => openGuide(plan.tournament)));
   root.querySelectorAll("[data-done]").forEach((b) => b.addEventListener("click", () => {
@@ -139,7 +104,6 @@ export function render(root) {
     if (confirm("¿Marcar la lesión como recuperada? El plan vuelve a ser de rendimiento.")) store.saveInjury({ ...plan.injury, status: "recuperada" });
   });
   bindDrills(root);
-  loadThrowFocus(root);
 }
 
 function moveStage(injury, delta, ready) {
@@ -348,9 +312,9 @@ function reasonsCard(plan) {
     <section class="card reasons-card">
       <h2 class="section-title">Por qué este plan</h2>
       <ul class="reasons">${plan.reasons.map((r) => `
-        <li class="${r.kind === "mejora" ? "improved" : ""}">
-          ${r.kind === "mejora" ? `<span class="improved-mark">${icon("check")}</span>` : `<i class="dot ${r.score != null ? tierClass(r.score) : "tier-none"}"></i>`}
-          <span><strong>${esc(r.title)}${r.score != null && r.kind !== "mejora" ? ` · <span class="num">${r.score}</span>` : ""}</strong><span class="muted small">${esc(r.detail)}</span></span>
+        <li>
+          <i class="dot ${r.score != null ? tierClass(r.score) : "tier-none"}"></i>
+          <span><strong>${esc(r.title)}${r.score != null ? ` · <span class="num">${r.score}</span>` : ""}</strong><span class="muted small">${esc(r.detail)}</span></span>
           ${r.testId ? `<button type="button" class="link small" data-test="${r.testId}">Medir</button>` : ""}
         </li>`).join("")}
       </ul>
@@ -411,7 +375,7 @@ function sessionCard(s, isDone, isNext, feel, date) {
 export function nextSession() {
   const p = store.profile();
   const date = today();
-  const plan = weekPlan({ days: p?.planDays ?? 3, mode: p?.mode ?? "casa", throwInfo, today: date });
+  const plan = weekPlan({ days: p?.planDays ?? 3, mode: p?.mode ?? "casa", today: date });
   const done = doneThisWeek(date);
   return { plan, done, next: plan.sessions.find((s) => !done.has(s.n)) ?? null };
 }

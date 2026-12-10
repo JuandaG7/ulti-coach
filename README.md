@@ -1,7 +1,9 @@
 # Ulti Coach
 
-App web personal para analizar técnica de ultimate con videos del celular.
-Todo corre en el navegador: los videos no se suben a ningún servidor.
+App web personal para medir y entrenar la parte física del ultimate: pruebas, músculos, blindaje,
+plan semanal, vuelta tras lesión y torneos. Todo corre en el navegador: los datos y videos se quedan en tu celular.
+
+Los lanzamientos (análisis de video del forehand, backhand, etc.) viven en una app aparte: Ulti Coach 2.0.
 
 ## Correrla en la Mac
 
@@ -11,21 +13,10 @@ python3 -m http.server 8765 --directory ulti-coach
 
 Luego abre http://localhost:8765
 
-## Cómo grabar el forehand
+## Medir con video
 
-- Cámara **de lado** (perpendicular a la dirección del lanzamiento), a la altura de la cadera.
-- Todo el cuerpo en el cuadro, de pies a cabeza, con un poco de margen.
-- Celular quieto (trípode o apoyado).
-- Clips cortos: 2–5 segundos por lanzamiento.
-
-## Comparar tu forehand con pros
-
-1. En **Video → Biblioteca pro**, agrega grabaciones de pantalla de pros (2–8 s, cuerpo completo).
-   La app guarda solo el esqueleto y las métricas en el celular: **el video no se guarda ni se publica**.
-2. Analiza tu forehand: verás el lado a lado sincronizado en la suelta, la cadena de lanzamiento
-   y la tabla "tú vs rango pro" (con 3 o más clips de pros el rango empieza a ser útil).
-3. Las métricas que dependen del ángulo de cámara (codo, altura de suelta) solo se comparan
-   contra tus propios videos.
+Movilidad (ángulos) y salto vertical (tiempo de vuelo) se pueden medir con un video del celular,
+desde la hoja de cada prueba. La pose se detecta con MediaPipe en el navegador; el video no se guarda.
 
 ## Archivos
 
@@ -33,24 +24,23 @@ Luego abre http://localhost:8765
 |---|---|
 | `index.html`, `style.css` | Estructura y diseño |
 | `app.js` | Navegación entre pestañas |
-| `views/` | Pantallas: Inicio, Cuerpo, Pruebas, Video y la hoja de detalle |
+| `views/` | Pantallas: Inicio, Plan, Cuerpo/Blindaje, Pruebas, Equipo, Perfil y las hojas de detalle |
 | `data/tests.js` | Pruebas físicas, protocolos y metas (base → élite). **Ajusta aquí las metas** |
 | `data/muscles.js` | Músculos, importancia en ultimate, pruebas que los califican y ejercicios |
 | `data/body-map.js` | Polígonos del mapa corporal (react-body-highlighter, MIT) |
 | `scoring.js` | Cálculo de puntajes y prioridades |
-| `plan.js`, `views/plan.js` | Plan semanal (fuerza, potencia, blindaje, lanzamiento) armado con tus datos |
+| `plan.js`, `views/plan.js` | Plan semanal (fuerza, potencia, blindaje, resistencia) armado con tus datos |
 | `data/return.js` | Vuelta tras lesión: 5 etapas, ejercicios por zona. **Ajusta aquí los criterios** (en `plan.js`) |
 | `store.js` | Guarda las mediciones en el dispositivo |
-| `pose.js`, `metrics.js` | Análisis de video con MediaPipe |
-| `forehand.js` | Métricas del forehand (cadena cinética, pivot, peso) y rango pro |
-| `clips.js` | Biblioteca pro y tus videos: solo esqueleto y métricas, en el celular (IndexedDB) |
+| `pose.js`, `metrics.js` | Detección de pose con MediaPipe (movilidad y salto con video) |
+| `data/tournament.js` | Torneos: fases, puesta a punto y guía del día |
 | `sw.js`, `manifest.json` | Permiten instalarla en el iPhone como app |
 
 ## Pruebas automáticas
 
-Con el servidor corriendo, abre http://localhost:8765/tests/ : arma lanzamientos sintéticos (donde se sabe
-la respuesta) y verifica que el análisis del forehand los mida bien. Córrelas antes de publicar cambios
-en `forehand.js`.
+Con el servidor corriendo, abre http://localhost:8765/tests/ : verifica los ángulos medidos con video,
+las fases de torneo y que los catálogos (pruebas, músculos, vuelta tras lesión) estén completos.
+Córrelas antes de publicar cambios. `python3 tools/check-sw.py` revisa que la app abra sin internet.
 
 ## Cómo se calculan los puntajes
 
