@@ -1,7 +1,7 @@
 {
   "name": "Ulti Coach",
   "short_name": "Ulti Coach",
-  "description": "Análisis de técnica de ultimate con tu celular",
+  "description": "Medición y entrenamiento físico para ultimate",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
